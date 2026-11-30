@@ -1,0 +1,91 @@
+# ============================================================================
+# Smart Local Service — application.yml (lld.md §10.2)
+# Defaults live here; secrets are supplied through environment variables.
+# ============================================================================
+
+server:
+  port: ${PORT:8080}
+  # No context-path (lld.md §10.2): photos are served from the server root as
+  # /uploads/** per §3.9; controllers declare explicit /api prefixes.
+  error:
+    include-message: ALWAYS
+    include-stacktrace: NEVER
+  shutdown: graceful
+
+spring:
+  application:
+    name: smart-local-service
+
+  # ---- DataSource -------------------------------------------------------------
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/smart_service}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      pool-name: smart-local-hikari
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 20000
+      idle-timeout: 300000
+      max-lifetime: 1800000
+
+  # ---- JPA / Hibernate ----------------------------------------------------------
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc.batch_size: 30
+        order_inserts: true
+        order_updates: true
+    show-sql: false
+
+  # ---- Uploads (lld.md §3.9) ---------------------------------------------------------
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+      file-size-threshold: 1MB
+
+  # ---- Mail: Gmail SMTP (real OTP emails) ----------------------------------------------
+  mail:
+    host: ${SPRING_MAIL_HOST:smtp.gmail.com}
+    port: ${SPRING_MAIL_PORT:587}
+    username: ${SPRING_MAIL_USERNAME:}
+    password: ${SPRING_MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+          connectiontimeout: 5000
+          timeout: 8000
+          writetimeout: 8000
+
+# ---- App-specific -----------------------------------------------------------------
+app:
+  jwt:
+    secret: ${APP_JWT_SECRET}
+    expiration-minutes: 30           # lld.md §6.1
+  uploads:
+    dir: ${APP_UPLOADS_DIR:./uploads}
+  admin:
+    seed-email: ${APP_ADMIN_SEED_EMAIL:smartlocalserviceapp.ai@gmail.com}
+    seed-password: ${APP_ADMIN_SEED_PASSWORD}
+
+# ---- OpenAPI ----------------------------------------------------------------------
+springdoc:
+  api-docs.path: /v3/api-docs
+  swagger-ui.path: /swagger-ui.html
+
+# ---- Logging ------------------------------------------------------------------------
+logging:
+  level:
+    root: INFO
+    com.smartlocalservice: INFO
+    org.springframework.security: WARN
+    org.hibernate.SQL: WARN

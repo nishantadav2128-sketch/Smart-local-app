@@ -1,0 +1,44 @@
+name: frontend
+description: "Smart Local Service Application — Flutter Android client"
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.1
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+
+  # State management (lld.md §7.1)
+  flutter_riverpod: ^2.6.1
+
+  # HTTP client + interceptors (lld.md §7.4)
+  dio: ^5.7.0
+
+  # Secure JWT storage (lld.md §4.2)
+  flutter_secure_storage: ^9.2.4
+
+  # GPS (lld.md §7.6)
+  geolocator: ^13.0.2
+
+  # Camera/gallery (lld.md §7.7)
+  image_picker: ^1.1.2
+
+  # Maps — OSM/Leaflet default, no API key (lld.md §7.6)
+  flutter_map: ^7.0.2
+  latlong2: ^0.9.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  # json_serializable/freezed reserved for Phase 5 model codegen if needed;
+  # hand-rolled fromJson keeps the dependency surface small for v1.
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/icons/categories/

@@ -1,0 +1,26 @@
+# Secrets / local config — never commit
+.env
+application-local.yml
+backend/src/main/resources/application-local.yml
+
+# Uploaded profile photos (local runtime data)
+uploads/
+backend/uploads/
+
+# Build output
+backend/target/
+
+# Runtime logs
+*.log
+
+# IDE noise
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# OS noise
+Thumbs.db
+.DS_Store

@@ -1,0 +1,101 @@
+# ==========================
+# Secrets / environment files
+# ==========================
+.env
+.env.*
+!.env.example
+application-local.yml
+application-local.yaml
+*.pem
+*.key
+*.p12
+*.jks
+secrets/
+
+# ==========================
+# Backend - Java / Spring Boot / Gradle / Maven
+# ==========================
+target/
+build/
+out/
+.gradle/
+.mvn/
+bin/
+*.class
+*.jar
+!gradle-wrapper.jar
+HELP.md
+.settings/
+.project
+.classpath
+*.iml
+.idea/
+
+# ==========================
+# Frontend - Flutter / Dart
+# ==========================
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+**/android/.gradle/
+**/android/app/build/
+**/android/local.properties
+**/ios/Pods/
+**/ios/.symlinks/
+**/ios/Flutter/Flutter.framework
+**/ios/Flutter/Flutter.podspec
+*.g.dart
+*.freezed.dart
+*.mocks.dart
+
+# ==========================
+# Docker / Containers
+# ==========================
+**/pgdata/
+**/uploads/
+**/ollama/
+docker-compose.override.yml
+
+# ==========================
+# Node (if any tooling/scripts use it)
+# ==========================
+node_modules/
+npm-debug.log*
+yarn-error.log*
+package-lock.json
+yarn.lock
+
+# ==========================
+# Logs
+# ==========================
+*.log
+logs/
+
+# ==========================
+# OS / Editor junk
+# ==========================
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+!.vscode/settings.json
+
+# ==========================
+# Test / coverage output
+# ==========================
+coverage/
+*.exec
+test-results/
+
+# ==========================
+# Large binary / media (keep source only)
+# ==========================
+*.apk
+*.aab
+*.ipa
+*.zip
+*.tar.gz
