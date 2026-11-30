@@ -81,6 +81,9 @@ app:
   mail:
     from: ${APP_MAIL_FROM:}
 
+brevo:
+  api-key: ${BREVO_API_KEY:}
+
 resend:
   api-key: ${RESEND_API_KEY:}
 

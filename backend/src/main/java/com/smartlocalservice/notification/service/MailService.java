@@ -14,13 +14,15 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 
-/** Transactional emails via Resend HTTP API or JavaMailSender (lld.md §4.5). */
+/** Transactional emails via Brevo/Resend HTTP API or JavaMailSender (lld.md §4.5). */
 @Service
 public class MailService {
 
     private static final Logger log = LoggerFactory.getLogger(MailService.class);
+    private static final String BREVO_ENDPOINT = "https://api.brevo.com/v3/smtp/email";
     private static final String RESEND_ENDPOINT = "https://api.resend.com/emails";
     private static final String DEFAULT_FROM = "no-reply@smartlocal.app";
 
@@ -29,6 +31,7 @@ public class MailService {
     private final HttpClient httpClient;
     private final String fromAddress;
     private final String provider;
+    private final String brevoApiKey;
     private final String resendApiKey;
 
     public MailService(JavaMailSender mailSender,
@@ -36,11 +39,13 @@ public class MailService {
                        @Value("${spring.mail.username:}") String configuredFrom,
                        @Value("${app.email.provider:}") String provider,
                        @Value("${app.mail.from:}") String mailFrom,
+                       @Value("${brevo.api-key:}") String brevoApiKey,
                        @Value("${resend.api-key:}") String resendApiKey) {
         this.mailSender = mailSender;
         this.objectMapper = objectMapper;
         this.httpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
         this.provider = normalize(provider);
+        this.brevoApiKey = normalize(brevoApiKey);
         this.resendApiKey = normalize(resendApiKey);
         String preferredFrom = isBlank(mailFrom) ? configuredFrom : mailFrom;
         this.fromAddress = isBlank(preferredFrom) ? DEFAULT_FROM : preferredFrom.trim();
@@ -48,7 +53,9 @@ public class MailService {
 
     public void send(NotificationPayload payload) {
         try {
-            if (useResend()) {
+            if (useBrevo()) {
+                sendViaBrevo(payload);
+            } else if (useResend()) {
                 sendViaResend(payload);
             } else {
                 sendViaSmtp(payload);
@@ -72,14 +79,46 @@ public class MailService {
         send(new NotificationPayload(email, subject, body));
     }
 
+    private boolean useBrevo() {
+        if ("smtp".equals(provider) || "resend".equals(provider)) {
+            return false;
+        }
+        if ("brevo".equals(provider)) {
+            return true;
+        }
+        return provider.isEmpty() && !brevoApiKey.isEmpty();
+    }
+
     private boolean useResend() {
-        if ("smtp".equals(provider)) {
+        if ("smtp".equals(provider) || "brevo".equals(provider)) {
             return false;
         }
         if ("resend".equals(provider)) {
             return true;
         }
-        return provider.isEmpty() && !resendApiKey.isEmpty();
+        return provider.isEmpty() && brevoApiKey.isEmpty() && !resendApiKey.isEmpty();
+    }
+
+    private void sendViaBrevo(NotificationPayload payload) throws Exception {
+        if (brevoApiKey.isEmpty()) {
+            throw new IllegalStateException("BREVO_API_KEY is required for Brevo email delivery");
+        }
+        String json = objectMapper.writeValueAsString(Map.of(
+                "sender", Map.of("name", "Smart Local Service", "email", fromAddress),
+                "to", List.of(Map.of("email", payload.to())),
+                "subject", payload.subject(),
+                "textContent", payload.body()
+        ));
+        HttpRequest request = HttpRequest.newBuilder(URI.create(BREVO_ENDPOINT))
+                .timeout(Duration.ofSeconds(10))
+                .header("api-key", brevoApiKey)
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(json))
+                .build();
+        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+        if (response.statusCode() < 200 || response.statusCode() >= 300) {
+            throw new IllegalStateException("Brevo returned " + response.statusCode() + ": " + response.body());
+        }
     }
 
     private void sendViaResend(NotificationPayload payload) throws Exception {
