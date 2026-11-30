@@ -5,8 +5,9 @@ plumber, LPG gas, maid, grooming) publish one listing each; receivers search
 within a **3 km GPS radius**, book, pay on completion and rate 1-5 stars.
 Admins review reports and can suspend/ban users.
 
-Stack: Spring Boot 3.5 (modular monolith) - PostgreSQL 16 + Flyway - JWT -
-Flutter (Riverpod/Dio/flutter_map) - Gmail SMTP for OTP emails.
+Stack: Spring Boot 3.5 (modular monolith) - PostgreSQL 16 + Hibernate ddl-auto
+update - JWT - Flutter (Riverpod/Dio/flutter_map) - Resend HTTP API for OTP
+emails (SMTP fallback).
 
 ---
 
@@ -22,9 +23,10 @@ Flutter (Riverpod/Dio/flutter_map) - Gmail SMTP for OTP emails.
 
 Defaults live in **`backend/src/main/resources/application.yml`**, but secrets
 come from environment variables: `APP_JWT_SECRET`, `APP_ADMIN_SEED_PASSWORD`,
-`SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD`, plus `SPRING_DATASOURCE_URL`,
-`SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` for Render.
-No `.env` file is used.
+`RESEND_API_KEY`, `APP_MAIL_FROM`, plus `SPRING_DATASOURCE_URL`,
+`SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` for Render. SMTP
+fallback uses `SPRING_MAIL_USERNAME` and `SPRING_MAIL_PASSWORD`. No `.env` file
+is used.
 
 ## 2. Infrastructure
 

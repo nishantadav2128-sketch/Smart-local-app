@@ -76,6 +76,13 @@ app:
   admin:
     seed-email: ${APP_ADMIN_SEED_EMAIL:smartlocalserviceapp.ai@gmail.com}
     seed-password: ${APP_ADMIN_SEED_PASSWORD}
+  email:
+    provider: ${APP_EMAIL_PROVIDER:}
+  mail:
+    from: ${APP_MAIL_FROM:}
+
+resend:
+  api-key: ${RESEND_API_KEY:}
 
 # ---- OpenAPI ----------------------------------------------------------------------
 springdoc:
