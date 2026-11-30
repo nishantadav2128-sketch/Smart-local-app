@@ -15,6 +15,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /** Transactional emails via Brevo/Resend HTTP API or JavaMailSender (lld.md §4.5). */
@@ -44,11 +45,13 @@ public class MailService {
         this.mailSender = mailSender;
         this.objectMapper = objectMapper;
         this.httpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
-        this.provider = normalize(provider);
+        this.provider = normalize(provider).toLowerCase(Locale.ROOT);
         this.brevoApiKey = normalize(brevoApiKey);
         this.resendApiKey = normalize(resendApiKey);
         String preferredFrom = isBlank(mailFrom) ? configuredFrom : mailFrom;
         this.fromAddress = isBlank(preferredFrom) ? DEFAULT_FROM : preferredFrom.trim();
+        log.info("Email provider selected: {}",
+                useBrevo() ? "brevo" : useResend() ? "resend" : "smtp");
     }
 
     public void send(NotificationPayload payload) {
